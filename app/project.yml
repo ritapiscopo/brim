@@ -1,0 +1,53 @@
+name: Brim
+options:
+  deploymentTarget: { macOS: "14.4" }
+settings:
+  base:
+    # firma "solo per questo Mac": non serve un account sviluppatore
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+    ENABLE_HARDENED_RUNTIME: NO
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Brim:
+    type: application
+    platform: macOS
+    sources: [App, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.brim
+        PRODUCT_NAME: Brim
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Brim
+        LSUIElement: true
+        NSAppleEventsUsageDescription: Serve per portarti alla scheda del terminale in cui gira una conversazione di Claude.
+        CFBundleURLTypes:
+          - CFBundleURLName: local.brim
+            CFBundleURLSchemes: [brim]
+    dependencies:
+      - target: BrimWidget
+  BrimWidget:
+    type: app-extension
+    platform: macOS
+    sources: [Widget, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.brim.widget
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Brim
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Widget/Widget.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        # il widget legge (solo) i file di ~/.claude/brim/
+        com.apple.security.temporary-exception.files.home-relative-path.read-only: ["/.claude/brim/"]

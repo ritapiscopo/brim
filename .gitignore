@@ -1,0 +1,4 @@
+app/build/
+app/build.log
+app/Brim.xcodeproj/
+.DS_Store
