@@ -10,20 +10,22 @@ fail() { echo "$(date '+%d/%m %H:%M:%S') $*" > "$log"; exit 0; }
 
 creds=$(security find-generic-password -s "Claude Code-credentials" -w 2>/dev/null) || fail "credenziali non trovate nel Portachiavi"
 exp=$(jq -r '.claudeAiOauth.expiresAt // 0' <<<"$creds")
-# Token in scadenza (meno di 10 min): chiede a Claude Code stesso di controllare il login,
-# senza consumare limiti. Al massimo un tentativo ogni 30 minuti.
+# Token in scadenza (meno di 10 min): fa rinnovare il login a Claude Code stesso, senza consumare
+# limiti. `claude auth status` non basta; `claude mcp list` sì (contatta i server MCP di claude.ai).
+# Serve a chi usa solo l'app desktop, che ha un login suo e non aggiorna questo token.
+# Al massimo un tentativo ogni 30 minuti.
 if [ "$(( exp / 1000 - 600 ))" -le "$(date +%s)" ]; then
   mark="$dir/.last-auth-check"
   if [ -z "$(find "$mark" -mmin -30 2>/dev/null)" ]; then
     touch "$mark"
     cl=$(command -v claude || ls "$HOME/.local/bin/claude" /opt/homebrew/bin/claude /usr/local/bin/claude 2>/dev/null | head -1)
-    [ -n "$cl" ] && "$cl" auth status --json >/dev/null 2>&1
+    [ -n "$cl" ] && (cd "$HOME" && "$cl" mcp list >/dev/null 2>&1)
     creds=$(security find-generic-password -s "Claude Code-credentials" -w 2>/dev/null)
     new=$(jq -r '.claudeAiOauth.expiresAt // 0' <<<"$creds")
     if [ "$new" != "$exp" ]; then
-      echo "$(date '+%d/%m %H:%M:%S') token rinnovato con claude auth status" >> "$dir/fetch-auth.log"
+      echo "$(date '+%d/%m %H:%M:%S') token rinnovato con claude mcp list" >> "$dir/fetch-auth.log"
     else
-      echo "$(date '+%d/%m %H:%M:%S') claude auth status non ha rinnovato il token" >> "$dir/fetch-auth.log"
+      echo "$(date '+%d/%m %H:%M:%S') claude mcp list non ha rinnovato il token" >> "$dir/fetch-auth.log"
     fi
     exp=$new
   fi
