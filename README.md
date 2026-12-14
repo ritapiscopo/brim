@@ -37,7 +37,7 @@ e quale conversazione ti sta aspettando.
 ### Prerequisiti
 
 - un Mac con **macOS 14.4** o più recente;
-- **Claude Code** installato, con il login fatto.
+- **Claude Code** installato, con il login fatto almeno una volta **nel Terminale** (scrivi `claude` e segui le istruzioni). Il login dell'app desktop di Claude è separato e a Brim non basta.
 
 ### Nel Terminale
 
@@ -57,10 +57,22 @@ cd brim
 > <img src="docs/ui/lampadina.png" height="15" alt="💡">&nbsp; Le conversazioni già aperte compaiono dal loro prossimo messaggio.<br>
 > <img src="docs/ui/spazio.png" height="6" alt="">
 
+### Aggiornamento
+
+Gli script che girano davvero stanno in `~/.claude/brim`: dopo il `git pull` vanno copiati lì. Dalla cartella di Brim:
+
+```bash
+git pull
+cp scripts/*.sh ~/.claude/brim/
+```
+
+Se è cambiata anche l'app, rilancia invece `./install.sh`: rifà tutto, senza doppioni negli hook e senza toccare i tuoi dati.
+
 ## <img src="docs/ui/prompt2.png" height="15" alt=""> Nel backstage
 
 - **Hook di Claude Code**: l'installazione aggiunge degli hook alle tue impostazioni utente (`~/.claude/settings.json`, con backup). A ogni messaggio, richiesta di permesso o fine risposta, uno script annota lo stato della conversazione in `~/.claude/brim/`. Gli hook che avevi già restano dove sono.
-- **Limiti**: ogni 2 minuti Brim chiede a Anthropic la tua percentuale d'uso, come fa il menu dell'app Claude. Usa il login di Claude Code salvato nel Portachiavi, in sola lettura, e parla solo con `api.anthropic.com`. Nient'altro esce dal tuo Mac.
+- **Limiti**: ogni 2 minuti Brim chiede a Anthropic la tua percentuale d'uso, come fa il menu dell'app Claude. Usa il login di Claude Code salvato nel Portachiavi e parla solo con `api.anthropic.com`. Nient'altro esce dal tuo Mac.
+- **Rinnovo del login**: il login di Claude Code dura qualche ora. Quando sta per scadere, Brim lancia `claude mcp list` e lascia che sia Claude Code stesso a rinnovarlo, senza consumare limiti. Così i numeri restano aggiornati anche se usi solo l'app desktop di Claude, che ha un login suo e quello di Claude Code non lo tocca.
 - **App e widget** leggono quei file e si aggiornano da soli.
 
 Per saperne di più, chiedi al tuo Claude: il mio è pieno raso.
@@ -68,7 +80,7 @@ Per saperne di più, chiedi al tuo Claude: il mio è pieno raso.
 ## <img src="docs/ui/prompt2.png" height="15" alt=""> Buono a sapersi
 
 - **Widget grigi quando non sei sul desktop?** È macOS: Impostazioni di Sistema → Scrivania e Dock → *Attenua i widget sulla scrivania* → **Mai**.
-- **Limiti fermi da tanto** (compare "aggiornato alle…" in grigio)? Il login di Claude Code è scaduto: apri il Terminale, scrivi `claude` e premi Invio. Il login si rinnova e Brim riparte.
+- **Limiti fermi da tanto** (compare "aggiornato alle…" in grigio)? Il login di Claude Code non si è rinnovato da solo: apri il Terminale, scrivi `claude` e premi Invio. Il login si rinnova e Brim riparte. Il perché lo trovi in `~/.claude/brim/fetch.log` e `~/.claude/brim/fetch-auth.log`.
 - **Le chat normali dell'app Claude** contano nei limiti, ma non compaiono come conversazioni: lo stato esiste solo per Claude Code.
 - L'indirizzo da cui Brim legge i limiti non è documentato da Anthropic e potrebbe cambiare.
 
